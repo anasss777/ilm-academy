@@ -5,8 +5,13 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Bell } from "@/components/ui/icons";
 import { Logo } from "./logo";
 import { NavLink } from "./nav-link";
+import AccountDropdown from "./account-dropdown";
 
-export async function SiteHeader({ user }: { user: { fullName: string; isStaff?: boolean; unread?: number } | null }) {
+export async function SiteHeader({
+  user,
+}: {
+  user: { fullName: string; isStaff?: boolean; unread?: number } | null;
+}) {
   const t = await getTranslations("nav");
 
   const links = (
@@ -24,11 +29,42 @@ export async function SiteHeader({ user }: { user: { fullName: string; isStaff?:
           <Logo />
         </Link>
 
-        <nav className="hidden items-center gap-1 sm:flex" aria-label={t("menu")}>
+        <nav
+          className="hidden items-center gap-1 sm:flex"
+          aria-label={t("menu")}
+        >
           {links}
         </nav>
 
-        <div className="cluster gap-2">
+        <div className={`hFlex gap-2 w-fit sm:hidden`}>
+          {user && (
+            <Link
+              href="/notifications"
+              className="btn-ghost btn-icon relative"
+              aria-label={
+                user.unread
+                  ? t("notificationsUnread", { count: String(user.unread) })
+                  : t("notifications")
+              }
+            >
+              <Bell className="icon" />
+              {user.unread ? (
+                <span className="notif-badge">
+                  {user.unread > 99 ? "99+" : user.unread}
+                </span>
+              ) : null}
+            </Link>
+          )}
+
+          <AccountDropdown
+            user={user}
+            signOut={t("signOut")}
+            signIn={t("signIn")}
+            register={t("register")}
+          />
+        </div>
+
+        <div className="cluster gap-2 hidden sm:flex">
           <LocaleSwitcher />
           <ThemeToggle />
           {user ? (
@@ -36,12 +72,22 @@ export async function SiteHeader({ user }: { user: { fullName: string; isStaff?:
               <Link
                 href="/notifications"
                 className="btn-ghost btn-icon relative"
-                aria-label={user.unread ? t("notificationsUnread", { count: String(user.unread) }) : t("notifications")}
+                aria-label={
+                  user.unread
+                    ? t("notificationsUnread", { count: String(user.unread) })
+                    : t("notifications")
+                }
               >
                 <Bell className="icon" />
-                {user.unread ? <span className="notif-badge">{user.unread > 99 ? "99+" : user.unread}</span> : null}
+                {user.unread ? (
+                  <span className="notif-badge">
+                    {user.unread > 99 ? "99+" : user.unread}
+                  </span>
+                ) : null}
               </Link>
-              <span className="hidden max-w-40 truncate text-sm text-muted md:inline">{user.fullName}</span>
+              <span className="hidden max-w-40 truncate text-sm text-muted md:inline">
+                {user.fullName}
+              </span>
               <form action="/auth/signout" method="post">
                 <button type="submit" className="btn-outline btn-sm">
                   {t("signOut")}
@@ -62,7 +108,10 @@ export async function SiteHeader({ user }: { user: { fullName: string; isStaff?:
       </div>
 
       {/* Small screens: the links move to a second row */}
-      <nav className="mx-auto flex w-full max-w-6xl gap-1 px-4 pb-2 sm:hidden" aria-label={t("menu")}>
+      <nav
+        className="mx-auto flex w-full max-w-6xl gap-1 px-4 pb-2 sm:hidden"
+        aria-label={t("menu")}
+      >
         {links}
       </nav>
     </header>

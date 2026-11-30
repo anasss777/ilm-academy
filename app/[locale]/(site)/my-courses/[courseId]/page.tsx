@@ -24,7 +24,8 @@ export default async function CourseHomePage({
   const next = dash.nextLecture;
   const f = dash.course.features;
   const r = elig.result;
-  const pct = (v: number | null) => (v == null ? "—" : formatPercent(v, locale));
+  const pct = (v: number | null) =>
+    v == null ? "—" : formatPercent(v, locale);
 
   const stats = [
     f.attendance && { label: t("statAttendance"), value: r.attendance.percent },
@@ -43,14 +44,22 @@ export default async function CourseHomePage({
           <>
             <div className="stack gap-1">
               <p className="title-card">
-                {t("lectureNumber", { number: String(next.number) })}: {localized(locale, next.titleAr, next.titleEn)}
+                {t("lectureNumber", { number: String(next.number) })}:{" "}
+                {localized(locale, next.titleAr, next.titleEn)}
               </p>
-              <p className="text-sm">{formatDateTime(next.startsAt, locale, user.timezone)}</p>
-              <p className="text-xs text-muted">{t("timezone", { tz: user.timezone })}</p>
+              <p className="text-sm">
+                {formatDateTime(next.startsAt, locale, user.timezone)}
+              </p>
+              <p className="text-xs text-muted">
+                {t("timezone", { tz: user.timezone })}
+              </p>
             </div>
             {next.zoom ? <ZoomCard zoom={next.zoom} /> : null}
             <div>
-              <Link href={`${base}/lectures/${next.id}`} className="btn-outline">
+              <Link
+                href={`${base}/lectures/${next.id}`}
+                className="btn-outline"
+              >
                 {t("openLecture")}
               </Link>
             </div>
@@ -69,12 +78,22 @@ export default async function CourseHomePage({
             </Link>
           </div>
           <div className="grid3c">
-            {stats.map((s) => (
-              <div key={s.label} className="stat">
+            {stats.map((s, index) => (
+              <Link
+                href={
+                  index === 1
+                    ? `/my-courses/${courseId}/questions`
+                    : index === 2
+                      ? `/my-courses/${courseId}/exam`
+                      : `/my-courses/${courseId}`
+                }
+                key={s.label}
+                className="stat"
+              >
                 <span className="stat-value">{pct(s.value)}</span>
                 <span className="stat-label">{s.label}</span>
                 <ProgressMeter value={s.value} label={s.label} />
-              </div>
+              </Link>
             ))}
           </div>
         </section>
@@ -96,9 +115,17 @@ export default async function CourseHomePage({
         ) : (
           <ul className="stack gap-2">
             {dash.materials.map((m) => (
-              <li key={m.id} className="flex items-center justify-between gap-3 text-sm">
+              <li
+                key={m.id}
+                className="flex items-center justify-between gap-3 text-sm"
+              >
                 <span>{localized(locale, m.titleAr, m.titleEn)}</span>
-                <a href={`/api/materials/${m.id}/download`} target="_blank" rel="noopener noreferrer" className="link shrink-0">
+                <a
+                  href={`/api/materials/${m.id}/download`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link shrink-0"
+                >
                   {t("download")}
                 </a>
               </li>

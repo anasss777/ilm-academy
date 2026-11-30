@@ -21,9 +21,20 @@ export function AddStudentForm({ courseId }: { courseId: string }) {
     e.preventDefault();
     setNote(null);
     await run(
-      () => apiRequest<{ outcome: "ENROLLED" | "REENROLLED" | "ALREADY_ENROLLED" }>("POST", `/api/admin/courses/${courseId}/students`, { email: email.trim() }),
+      () =>
+        apiRequest<{ outcome: "ENROLLED" | "REENROLLED" | "ALREADY_ENROLLED" }>(
+          "POST",
+          `/api/admin/courses/${courseId}/students`,
+          { email: email.trim() },
+        ),
       (d) => {
-        setNote(d.outcome === "ALREADY_ENROLLED" ? t("alreadyEnrolled") : d.outcome === "REENROLLED" ? t("reactivated") : t("added"));
+        setNote(
+          d.outcome === "ALREADY_ENROLLED"
+            ? t("alreadyEnrolled")
+            : d.outcome === "REENROLLED"
+              ? t("reactivated")
+              : t("added"),
+        );
         setEmail("");
         router.refresh();
       },
@@ -33,11 +44,24 @@ export function AddStudentForm({ courseId }: { courseId: string }) {
   return (
     <form onSubmit={onSubmit} className="card stack gap-3" noValidate>
       <h2 className="title-card">{t("addTitle")}</h2>
-      <div className="toolbar">
+      <div className="toolbar items-center">
         <div className="min-w-64 flex-1">
-          <TextField id="add-student" label={t("emailLabel")} hint={t("addHint")} type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="student@example.com" />
+          <TextField
+            id="add-student"
+            label={t("emailLabel")}
+            hint={t("addHint")}
+            type="email"
+            dir="ltr"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="student@example.com"
+          />
         </div>
-        <button type="submit" className="btn-primary" disabled={busy || !email.trim()}>
+        <button
+          type="submit"
+          className="btn-primary"
+          disabled={busy || !email.trim()}
+        >
           {busy ? tc("adding") : tc("add")}
         </button>
       </div>
@@ -74,7 +98,12 @@ export function StudentRowActions({
         disabled={busy}
         onClick={() =>
           run(
-            () => apiRequest("PATCH", `/api/admin/courses/${courseId}/students/${userId}`, { status: next }),
+            () =>
+              apiRequest(
+                "PATCH",
+                `/api/admin/courses/${courseId}/students/${userId}`,
+                { status: next },
+              ),
             () => router.refresh(),
           )
         }
