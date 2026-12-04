@@ -123,6 +123,7 @@ export function CourseContentForm({
               />
               <TextField
                 id={`o-en-${i}`}
+                dir="ltr"
                 label={t("objectiveEn")}
                 value={o.textEn}
                 onChange={(e) =>
@@ -132,7 +133,6 @@ export function CourseContentForm({
                     ),
                   )
                 }
-                className={`ltr`}
               />
             </div>
             {rowTools(

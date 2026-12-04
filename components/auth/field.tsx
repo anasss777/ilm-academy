@@ -5,11 +5,22 @@ type Props = {
   label: string;
   hint?: string;
   error?: string;
+  dir?: "ltr" | "rtl" | "auto";
 } & InputHTMLAttributes<HTMLInputElement>;
 
 /** Label + input + hint + error, styled by .label .input .field-hint .field-error. */
-export function TextField({ id, label, hint, error, className, ...input }: Props) {
-  const describedBy = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(" ");
+export function TextField({
+  id,
+  label,
+  hint,
+  error,
+  className,
+  dir = "auto",
+  ...input
+}: Props) {
+  const describedBy = [hint ? `${id}-hint` : null, error ? `${id}-error` : null]
+    .filter(Boolean)
+    .join(" ");
   return (
     <div>
       <label htmlFor={id} className="label">
@@ -17,6 +28,7 @@ export function TextField({ id, label, hint, error, className, ...input }: Props
       </label>
       <input
         id={id}
+        dir={dir}
         className={`input ${className ?? ""}`}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
